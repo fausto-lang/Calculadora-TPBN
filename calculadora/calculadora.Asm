@@ -58,6 +58,7 @@ escalaDecimal       dd 100
 parteIntResultado   dd 0
 parteDoubleResul    dd 0
 formatoResultado    db '%s%d.%02d', 0
+formatoEntero       db '%s%d', 0
 signoPositivo       db 0
 signoNegativo       db '-', 0
 resultadoTotal      dd 0
