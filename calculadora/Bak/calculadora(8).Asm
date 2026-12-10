@@ -214,9 +214,9 @@ terminar_digito:
 endp
 
 proc AgregarOperador operador    
-	mov eax, [posicion] 	
+	mov eax, [posicion]    
 	cmp eax, 0    
-	je terminar_operador
+	je terminar_operador    
 	mov cl, [expresion + eax - 1]    
 	cmp cl, '+'    
 	je terminar_operador    
@@ -225,17 +225,18 @@ proc AgregarOperador operador
 	cmp cl, 'x'    
 	je terminar_operador    
 	cmp cl, '/'    
-	je terminar_operador
+	je terminar_operador    
 	cmp eax, 98    
 	jge terminar_operador    
 	mov ecx, [operador]    
-	mov [expresion + eax], cl 
+	mov [expresion + eax], cl    
 	inc eax    
 	mov [posicion], eax    
 	mov byte [expresion + eax], 0    
-	call ActualizarPantallasterminar_operador:    
-	ret
-    
+	stdcall ActualizarPantallas
+	terminar_operador:    
+	ret    
+	
 endp
 
 proc BorrarTodo

@@ -22,6 +22,8 @@ suma                equ 1011
 resta               equ 1015
 multiplicacion      equ 1007
 division            equ 1005
+punto				equ 1021
+porcentaje			equ 1006
 
 borrar_btn          equ 1003
 retroceder_btn      equ 1004
@@ -109,6 +111,12 @@ comando:
 
     cmp eax, division
     je operador_division
+    
+    cmp eax, porcentaje
+    je operador_porcentaje
+    
+    cmp eax, punto
+    je punto
 
     cmp eax, borrar_btn
     je borrar
@@ -174,6 +182,14 @@ operador_multiplicacion:
 operador_division:
     stdcall AgregarOperador, '/'
     jmp comando_procesado
+    
+operador_porcentaje:
+    stdcall AgregarOperador, '%'
+    jmp comando_procesado
+    
+punto:
+    stdcall AgregarOperador, '.'
+    jmp comando_procesado
 
 borrar:
     stdcall BorrarTodo
@@ -230,9 +246,11 @@ proc AgregarOperador operador
 	jge terminar_operador    
 	mov ecx, [operador]    
 	mov [expresion + eax], cl    
-	inc eax    mov [posicion], eax    
+	inc eax    
+	mov [posicion], eax    
 	mov byte [expresion + eax], 0    
-	stdcall ActualizarPantallasterminar_operador:    
+	stdcall ActualizarPantallas
+	terminar_operador:    
 	ret    
 	
 endp

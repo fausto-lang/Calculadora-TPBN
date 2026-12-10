@@ -1,7 +1,7 @@
 format PE GUI 4.0
 entry inicio
 
-include 'Win32a.inc'
+include 'C:\Pack RadASM\fasm\INCLUDE\WIN32A.INC'
 
 ventana_1           equ 1
 ventana_operacion   equ 1001
@@ -58,7 +58,7 @@ inicializar:
     mov eax, [hWnd]
     mov [pWnd], eax
     mov byte [expresion], 0
-    stdcall  ActualizarPantallas
+    stdcall ActualizarPantallas
     mov eax, 1
     jmp finalizar
 
@@ -213,31 +213,30 @@ terminar_digito:
     ret
 endp
 
-proc AgregarOperador operador
-    mov eax, [posicion]
-    cmp eax, 0
-    je terminar_operador
-    mov ecx, [expresion + eax - 1]
-    cmp ecx, '+'
-    je terminar_operador
-    cmp ecx, '-'
-    je terminar_operador
-    cmp ecx, 'x'
-    je terminar_operador
-    cmp ecx, '/'
-    je terminar_operador
-    cmp eax, 98
-    jge terminar_operador
-    mov ecx, [operador]
-    mov [expresion + eax], cl
-    inc eax
-    mov [posicion], eax
-    mov byte [expresion + eax], 0
-    stdcall ActualizarPantallas
-
-terminar_operador:
-    ret
-
+proc AgregarOperador operador    
+	mov eax, [posicion]    
+	cmp eax, 0    
+	je terminar_operador    
+	mov cl, [expresion + eax - 1]    
+	cmp cl, '+'    
+	je terminar_operador    
+	cmp cl, '-'    
+	je terminar_operador    
+	cmp cl, 'x'    
+	je terminar_operador    
+	cmp cl, '/'    
+	je terminar_operador    
+	cmp eax, 98    
+	jge terminar_operador    
+	mov ecx, [operador]    
+	mov [expresion + eax], cl    
+	inc eax    
+	mov [posicion], eax    
+	mov byte [expresion + eax], 0    
+	stdcall ActualizarPantallas
+	terminar_operador:    
+	ret    
+	
 endp
 
 proc BorrarTodo
