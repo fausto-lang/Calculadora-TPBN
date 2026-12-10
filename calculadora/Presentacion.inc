@@ -1,6 +1,6 @@
 proc ActualizarPantallas
     invoke SetDlgItemText, [pWnd], ventana_operacion, expresion
-    invoke SetDlgItemText, [pWnd], ventana_resultado, resultado_texto
+    invoke SetDlgItemText, [pWnd], ventana_resultado, expresion
     ret
 endp
 
@@ -26,8 +26,16 @@ separarResultado:
     mov [parteIntResultado], eax
     mov [parteDoubleResul], edx
 
-    cinvoke wsprintf, pantalla, formatoResultado, esi, [parteIntResultado], [parteDoubleResul]
+    cmp edx, 0
+    je mostrarEntero
 
+    cinvoke wsprintf, pantalla, formatoResultado, esi, [parteIntResultado], [parteDoubleResul]
+    jmp mostrarPantalla
+
+mostrarEntero:
+    cinvoke wsprintf, pantalla, formatoEntero, esi, [parteIntResultado]
+
+mostrarPantalla:
     invoke SetDlgItemText, [pWnd], ventana_resultado, pantalla
 
     pop esi
