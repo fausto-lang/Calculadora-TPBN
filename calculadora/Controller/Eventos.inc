@@ -1,18 +1,87 @@
 proc DlgProc hWnd, uMsg, wParam, lParam
     push ebx
     mov eax, [uMsg]
+    cmp eax, WM_CTLCOLORDLG
+    je colorearFondo
+    cmp eax, WM_CTLCOLOREDIT
+    je colorearPantalla
+    cmp eax, WM_CTLCOLORSTATIC
+    je colorearPantalla
+    cmp eax, WM_DRAWITEM
+    je dibujarBoton
     cmp eax, WM_INITDIALOG
     je inicializar
     cmp eax, WM_COMMAND
     je comando
     cmp eax, WM_CLOSE
     je cerrar
+    cmp eax, WM_DESTROY
+    je liberarColores
     xor eax, eax
+    jmp finalizar
+
+colorearFondo:
+    mov eax, [brochaFondo]
+    jmp finalizar
+
+colorearPantalla:
+    invoke SetBkColor, [wParam], 002A1C12h
+    invoke SetTextColor, [wParam], 00FFFFFFh
+    mov eax, [brochaPantalla]
+    jmp finalizar
+
+dibujarBoton:
+    stdcall DibujarBotonRedondeado, [lParam]
+    mov eax, 1
     jmp finalizar
 
 inicializar:
     mov eax, [hWnd]
     mov [pWnd], eax
+    invoke CreateSolidBrush, 003A2417h
+    test eax, eax
+    jz errorCrearColores
+    mov [brochaFondo], eax
+    invoke CreateSolidBrush, 002A1C12h
+    test eax, eax
+    jz errorCrearColores
+    mov [brochaPantalla], eax
+    invoke CreateSolidBrush, 00D18534h
+    test eax, eax
+    jz errorCrearColores
+    mov [brochaBotonOperacion], eax
+    invoke CreateSolidBrush, 00A86724h
+    test eax, eax
+    jz errorCrearColores
+    mov [brochaBotonPresionado], eax
+    invoke CreatePen, 0, 1, 00A86724h
+    test eax, eax
+    jz errorCrearColores
+    mov [lapizBoton], eax
+    invoke CreateSolidBrush, 00E9A50Eh
+    test eax, eax
+    jz errorCrearColores
+    mov [brochaBotonIgual], eax
+    invoke CreateSolidBrush, 00B8790Ah
+    test eax, eax
+    jz errorCrearColores
+    mov [brochaBotonIgualPresionado], eax
+    invoke CreatePen, 0, 1, 00E9A50Eh
+    test eax, eax
+    jz errorCrearColores
+    mov [lapizBotonIgual], eax
+    invoke CreateSolidBrush, 00503725h
+    test eax, eax
+    jz errorCrearColores
+    mov [brochaBotonNeutro], eax
+    invoke CreateSolidBrush, 003C4A32h
+    test eax, eax
+    jz errorCrearColores
+    mov [brochaBotonNeutroPresionado], eax
+    invoke CreatePen, 0, 1, 003C4A32h
+    test eax, eax
+    jz errorCrearColores
+    mov [lapizBotonNeutro], eax
     mov byte [resultado_texto], '0'
     mov byte [resultado_texto+1], 0
     invoke GetDlgItem, [pWnd], ventana_operacion
@@ -22,6 +91,35 @@ inicializar:
     mov [procedimientoOriginal], eax
     mov byte [expresion], 0
     stdcall ActualizarPantallas
+    mov ebx, 1000
+
+redondearSiguiente:
+    cmp ebx, 1023
+    jge controlesRedondeados
+    invoke GetDlgItem, [pWnd], ebx
+    test eax, eax
+    jz siguienteControl
+    stdcall RedondearControl, eax
+    test eax, eax
+    jz errorCrearRedondeo
+
+siguienteControl:
+    inc ebx
+    jmp redondearSiguiente
+
+controlesRedondeados:
+    mov eax, 1
+    jmp finalizar
+
+errorCrearColores:
+    invoke MessageBoxA, [pWnd], errorColor, tituloVentana, MB_ICONERROR
+    invoke EndDialog, [pWnd], 0
+    mov eax, 1
+    jmp finalizar
+
+errorCrearRedondeo:
+    invoke MessageBoxA, [pWnd], errorRedondeo, tituloVentana, MB_ICONERROR
+    invoke EndDialog, [pWnd], 0
     mov eax, 1
     jmp finalizar
 
@@ -175,6 +273,65 @@ comando_procesado:
 cerrar:
     invoke EndDialog, [hWnd], 0
     mov eax, 1
+    jmp finalizar
+
+liberarColores:
+    cmp dword [brochaFondo], 0
+    je liberarPantalla
+    invoke DeleteObject, [brochaFondo]
+    mov dword [brochaFondo], 0
+liberarPantalla:
+    cmp dword [brochaPantalla], 0
+    je liberarBoton
+    invoke DeleteObject, [brochaPantalla]
+    mov dword [brochaPantalla], 0
+liberarBoton:
+    cmp dword [brochaBotonOperacion], 0
+    je liberarBotonPresionado
+    invoke DeleteObject, [brochaBotonOperacion]
+    mov dword [brochaBotonOperacion], 0
+liberarBotonPresionado:
+    cmp dword [brochaBotonPresionado], 0
+    je liberarBotonIgualPresionado
+    invoke DeleteObject, [brochaBotonPresionado]
+    mov dword [brochaBotonPresionado], 0
+liberarBotonIgualPresionado:
+    cmp dword [brochaBotonIgualPresionado], 0
+    je liberarBotonIgual
+    invoke DeleteObject, [brochaBotonIgualPresionado]
+    mov dword [brochaBotonIgualPresionado], 0
+liberarBotonIgual:
+    cmp dword [brochaBotonIgual], 0
+    je liberarLapiz
+    invoke DeleteObject, [brochaBotonIgual]
+    mov dword [brochaBotonIgual], 0
+liberarLapiz:
+    cmp dword [lapizBoton], 0
+    je liberarLapizIgual
+    invoke DeleteObject, [lapizBoton]
+    mov dword [lapizBoton], 0
+liberarLapizIgual:
+    cmp dword [lapizBotonIgual], 0
+    je liberarLapizNeutro
+    invoke DeleteObject, [lapizBotonIgual]
+    mov dword [lapizBotonIgual], 0
+liberarLapizNeutro:
+    cmp dword [lapizBotonNeutro], 0
+    je liberarBrochaNeutraPresionada
+    invoke DeleteObject, [lapizBotonNeutro]
+    mov dword [lapizBotonNeutro], 0
+liberarBrochaNeutraPresionada:
+    cmp dword [brochaBotonNeutroPresionado], 0
+    je liberarBrochaNeutra
+    invoke DeleteObject, [brochaBotonNeutroPresionado]
+    mov dword [brochaBotonNeutroPresionado], 0
+liberarBrochaNeutra:
+    cmp dword [brochaBotonNeutro], 0
+    je coloresLiberados
+    invoke DeleteObject, [brochaBotonNeutro]
+    mov dword [brochaBotonNeutro], 0
+coloresLiberados:
+    xor eax, eax
     jmp finalizar
 
 finalizar:

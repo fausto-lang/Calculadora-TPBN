@@ -1,0 +1,16 @@
+acumulador          dd 0
+numeroActual        dd 0
+operadorPendiente   db 0
+operacionValida     db 0
+estadoCalculo       db 0
+expresion           rb 100
+indiceLectura       dd 0
+signoNumero         dd 1
+parteDecimal        dd 0
+cantidadDecimales   dd 0
+escalaDecimal       dd 100
+parteIntResultado   dd 0
+parteDoubleResul    dd 0
+resultadoTotal      dd 0
+resultadoTermino    dd 0
+operadorTermino     db 0
