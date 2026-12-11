@@ -1,6 +1,6 @@
 proc ActualizarPantallas
     invoke SetDlgItemText, [pWnd], ventana_operacion, expresion
-    invoke SetDlgItemText, [pWnd], ventana_resultado, resultado_texto
+    invoke SetDlgItemText, [pWnd], ventana_resultado, expresion
     ret
 endp
 
