@@ -1,6 +1,8 @@
 acumulador          dd 0
 numeroActual        dd 0
 operadorPendiente   db 0
+porcentajeDoble     db 0
+hayTerminoPrevio    db 0
 operacionValida     db 0
 estadoCalculo       db 0
 expresion           rb 100

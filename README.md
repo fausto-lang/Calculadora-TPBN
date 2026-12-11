@@ -97,8 +97,8 @@ Los mensajes `WM_CTLCOLORDLG`, `WM_CTLCOLOREDIT` y `WM_CTLCOLORSTATIC` aplican l
 - Los numeros se representan como enteros con dos decimales implicitos; la escala es `100`.
 - La entrada limita cada numero a dos cifras decimales y restringe su longitud para evitar exceder el buffer de la expresion.
 - Multiplicacion y division tienen precedencia sobre suma y resta. La evaluacion procesa primero los terminos multiplicativos y luego combina los terminos con `+` y `-`.
-- Los operadores disponibles son suma (`+`), resta (`-`), multiplicacion (`x`), division (`/`) y modulo (`%`). `%` calcula el resto; no es un porcentaje aplicado a otro numero.
-- Se comprueban expresiones invalidas, division o modulo por cero y varios casos de desbordamiento.
+- Los operadores disponibles son suma (`+`), resta (`-`), multiplicacion (`x`), division (`/`) y porcentaje (`%`). `%` calcula el porcentaje del acumulado usando el numero siguiente; al final de una suma o resta aplica ese porcentaje al subtotal anterior. `%%` aplica el porcentaje dos veces; por ejemplo, `8%%9` da `0.00` con dos decimales.
+- Se comprueban expresiones invalidas, division por cero y varios casos de desbordamiento.
 - Los resultados enteros se muestran sin decimales (por ejemplo, `5`); los resultados con fraccion se muestran con dos decimales.
 
 El estado `estadoCalculo` distingue un calculo correcto de uno con error. La validacion se hace al pulsar `=`.
@@ -130,7 +130,18 @@ GoRC genera `calculadora.res` desde el recurso; FASM enlaza el ensamblador y ese
 
 ## Pruebas
 
-`Tests/Pruebas.inc` contiene rutinas auxiliares para probar lectura decimal, precedencia, procesamiento y presentacion. Se incluye en el ensamblado, pero actualmente no hay un ejecutor automatico que las invoque. Para una prueba rapida de interfaz, verifica una expresion como `2+3` y pulsa `=`.
+`Tests/Runner.Asm` ejecuta 34 casos automatizados sobre el mismo modelo usado por la interfaz: operaciones, porcentajes, precedencia, decimales, signos, entradas invalidas, division por cero, desbordamientos y entrada por botones. Desde la raiz del repositorio:
+
+```powershell
+Set-Location .\calculadora
+$env:INCLUDE = "C:\Pack RadASM\fasm\INCLUDE"
+& "C:\Pack RadASM\fasm\FASM.EXE" Tests\Runner.Asm Tests\calculadora-tests.exe
+if ($LASTEXITCODE -ne 0) { throw "Fallo al ensamblar las pruebas" }
+& .\Tests\calculadora-tests.exe
+if ($LASTEXITCODE -ne 0) { throw "Fallo el caso numero $LASTEXITCODE" }
+```
+
+El ejecutor finaliza con codigo `0` si todos pasan; si falla un caso, devuelve su numero. `Tests/Pruebas.inc` conserva rutinas auxiliares para depurar lectura decimal, precedencia y presentacion.
 
 ## Guia para continuar el desarrollo
 

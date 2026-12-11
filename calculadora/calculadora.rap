@@ -73,6 +73,7 @@ AutoLoad=2,3,9,7,11,13,10,6,12,4,1,8,5
 1=
 3=
 5=
+7=
 [VersionControl]
 Settings=1246
 Milestones=129
@@ -83,7 +84,7 @@ MilestoneOnTime=2
 MilestoneOnDate=0
 MilestoneOnDateWhen=1
 MilestoneOnDateStatus=0
-MilestoneOnDateDate=10
+MilestoneOnDateDate=11
 MilestoneOnDateTimeYear=2026
 MilestoneOnDateTimeMonth=11
 MilestoneOnDateTimeDate=5
@@ -116,7 +117,7 @@ ProductVer4Range=0
 6=00FFFFFF
 7=00FFFFFF
 [PTimer]
-PTimer=3566900827
+PTimer=3569695686
 [Size]
 4=0,0,1223,627,0
 2=0,0,0,0,0
@@ -129,19 +130,19 @@ PTimer=3566900827
 10=0,0,0,0,0
 13=0,0,0,0,0
 11=0,0,0,0,0
-7=0,0,0,0,0
+7=0,0,0,0,2199
 9=0,0,0,0,0
 [Find]
-1="proc DibujarBotonRedondeado"
-2="redondear"
-3="    invoke RoundRect, [esi + 24], [rectanguloBoton], [rectanguloBoton + 4], [rectanguloBoton + 8], [rectanguloBoton + 12], 24, 24"
-4="Multi"
-5="mul"
-6="SumarNumeros"
-7="evaluarSuma"
-8="EvaluarO"
-9="Evaluar"
-10="calcularModul"
+1="modulo"
+2="proc DibujarBotonRedondeado"
+3="redondear"
+4="    invoke RoundRect, [esi + 24], [rectanguloBoton], [rectanguloBoton + 4], [rectanguloBoton + 8], [rectanguloBoton + 12], 24, 24"
+5="Multi"
+6="mul"
+7="SumarNumeros"
+8="evaluarSuma"
+9="EvaluarO"
+10="Evaluar"
 [Collapse]
 2=
 3=

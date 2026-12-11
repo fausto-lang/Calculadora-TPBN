@@ -116,25 +116,26 @@ errorDivision:
     ret
 endp
 
-proc CalcularModulo
-    cmp dword [numeroActual], 0
-    je errorModulo
+proc CalcularPorcentaje
+    stdcall MultiNumeros
+    cmp byte [estadoCalculo], 2
+    je finPorcentaje
 
-    mov eax, [acumulador]
-    cmp eax, 80000000h
-    jne realizarModulo
-    cmp dword [numeroActual], -1
-    je errorModulo
-
-realizarModulo:
     mov eax, [acumulador]
     cdq
-    idiv dword [numeroActual]
-    mov [acumulador], edx
-    ret
+    cmp byte [porcentajeDoble], 1
+    jne dividirPorCien
+    mov ecx, 10000
+    idiv ecx
+    jmp guardarPorcentaje
 
-errorModulo:
-    mov byte [estadoCalculo], 2
+dividirPorCien:
+    mov ecx, 100
+    idiv ecx
+
+guardarPorcentaje:
+    mov [acumulador], eax
+finPorcentaje:
     ret
 endp
 
@@ -154,7 +155,7 @@ proc EvaluarOperacion
     je evaluarDivision
 
     cmp al, '%'
-    je evaluarModulo
+    je evaluarPorcentaje
 
     ret
 
@@ -174,8 +175,8 @@ evaluarDivision:
     stdcall DividirNumeros
     ret
 
-evaluarModulo:
-    stdcall CalcularModulo
+evaluarPorcentaje:
+    stdcall CalcularPorcentaje
     ret
 endp
 
@@ -309,9 +310,28 @@ comprobarOperador:
     je siguienteNumero
 
     cmp al, '%'
-    je siguienteNumero
+    je validarPorcentaje
 
     jmp finValidacion
+
+validarPorcentaje:
+    inc esi
+    cmp byte [expresion + esi], '%'
+    je validarPorcentajeDoble
+    cmp byte [expresion + esi], 0
+    je expresionCorrecta
+    cmp byte [expresion + esi], '+'
+    je siguienteNumero
+    cmp byte [expresion + esi], '-'
+    je siguienteNumero
+    cmp byte [expresion + esi], 'x'
+    je siguienteNumero
+    cmp byte [expresion + esi], '/'
+    je siguienteNumero
+    jmp validarNumero
+validarPorcentajeDoble:
+    inc esi
+    jmp validarNumero
 
 siguienteNumero:
     inc esi
@@ -552,7 +572,7 @@ siguienteOperadorTermino:
     je dividirTermino
 
     cmp al, '%'
-    je moduloTermino
+    je porcentajeTermino
 
     jmp finProcesarTermino
 
@@ -564,14 +584,93 @@ dividirTermino:
     mov byte [operadorPendiente], '/'
     jmp ejecutarTermino
 
-moduloTermino:
+porcentajeTermino:
     mov byte [operadorPendiente], '%'
+    mov byte [porcentajeDoble], 0
+    cmp byte [expresion + esi + 1], '%'
+    jne comprobarPorcentajeFinal
+    mov byte [porcentajeDoble], 1
+    inc esi
+    jmp ejecutarTermino
+
+comprobarPorcentajeFinal:
+    cmp byte [expresion + esi + 1], 0
+    je porcentajeFinal
+    cmp byte [expresion + esi + 1], '+'
+    je porcentajeFinal
+    cmp byte [expresion + esi + 1], '-'
+    je porcentajeFinal
+    cmp byte [expresion + esi + 1], 'x'
+    je porcentajeFinal
+    cmp byte [expresion + esi + 1], '/'
+    je porcentajeFinal
+    jmp ejecutarTermino
+
+porcentajeFinal:
+    ; Un % al final aplica el porcentaje del acumulado anterior.
+    ; Si no hubo termino previo, se interpreta como porcentaje de 100.
+    cmp byte [hayTerminoPrevio], 1
+    jne porcentajeFinalSinBase
+    mov eax, [resultadoTotal]
+    mov [acumulador], eax
+    jmp evaluarPorcentajeFinal
+
+porcentajeFinalSinBase:
+    ; 1.00 en la escala interna: 10% de 1.00 = 0.10.
+    mov dword [acumulador], 100
+
+evaluarPorcentajeFinal:
+    mov byte [porcentajeDoble], 0
+    stdcall CalcularPorcentaje
+    inc esi
+    mov [indiceLectura], esi
+    cmp byte [expresion + esi], 'x'
+    je siguienteOperadorTermino
+    cmp byte [expresion + esi], '/'
+    je siguienteOperadorTermino
+    jmp finProcesarTermino
 
 ejecutarTermino:
     inc esi
     mov [indiceLectura], esi
 
     stdcall LeerEnteroDesdeIndice
+
+    ; En una cadena multiplicativa, un % sufijo convierte el factor
+    ; entrante antes de multiplicarlo: 10x10% = 1.00.
+    cmp byte [operadorPendiente], 'x'
+    je comprobarPorcentajeFactor
+    cmp byte [operadorPendiente], '/'
+    jne evaluarTerminoLeido
+
+comprobarPorcentajeFactor:
+    mov esi, [indiceLectura]
+    cmp byte [expresion + esi], '%'
+    jne evaluarTerminoLeido
+    cmp byte [expresion + esi + 1], '%'
+    je evaluarTerminoLeido
+    mov al, [expresion + esi + 1]
+    cmp al, 0
+    je convertirFactorPorcentaje
+    cmp al, '+'
+    je convertirFactorPorcentaje
+    cmp al, '-'
+    je convertirFactorPorcentaje
+    cmp al, 'x'
+    je convertirFactorPorcentaje
+    cmp al, '/'
+    jne evaluarTerminoLeido
+
+convertirFactorPorcentaje:
+    mov eax, [numeroActual]
+    cdq
+    mov ecx, 100
+    idiv ecx
+    mov [numeroActual], eax
+    inc esi
+    mov [indiceLectura], esi
+
+evaluarTerminoLeido:
 
     stdcall EvaluarOperacion
 
@@ -593,6 +692,7 @@ proc EvaluarConPrecedencia
 
     mov dword [indiceLectura], 0
     mov dword [resultadoTotal], 0
+    mov byte [hayTerminoPrevio], 0
     mov byte [operadorTermino], '+'
     mov byte [estadoCalculo], 1
 
@@ -601,6 +701,8 @@ siguienteTermino:
 
     cmp byte [estadoCalculo], 2
     je finEvaluarPrecedencia
+
+    mov byte [hayTerminoPrevio], 1
 
     mov eax, [resultadoTermino]
 

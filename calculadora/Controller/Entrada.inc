@@ -164,10 +164,31 @@ revisarOperadorAnterior:
     je comprobarSignoNegativo
 
     cmp cl, '%'
-    je comprobarSignoNegativo
+    je comprobarPorcentajeAnterior
 
     mov ecx, [operador]
     stdcall AgregarCaracter, ecx
+    jmp finAgregarOperador
+
+comprobarPorcentajeAnterior:
+    cmp dword [operador], '%'
+    je permitirPorcentajeDoble
+
+    ; Un operador aritmetico puede continuar despues de un porcentaje final.
+    mov cl, [expresion + eax - 2]
+    cmp cl, '0'
+    jl finAgregarOperador
+    cmp cl, '9'
+    jg finAgregarOperador
+    mov ecx, [operador]
+    stdcall AgregarCaracter, ecx
+    jmp finAgregarOperador
+
+permitirPorcentajeDoble:
+    ; Acepta exactamente un segundo % consecutivo, como en 8%%9.
+    cmp byte [expresion + eax - 2], '%'
+    je finAgregarOperador
+    stdcall AgregarCaracter, '%'
     jmp finAgregarOperador
 
 comprobarSignoNegativo:
