@@ -221,11 +221,8 @@ operador_punto:
 operador_igual:
     stdcall ProcesarOperacion
 
-    cmp byte [estadoCalculo], 2
-    je mostrarError
-
     cmp byte [estadoCalculo], 1
-    jne comando_procesado
+    jne mostrarError
 
     stdcall MostrarResultadoDecimal
     push esi
@@ -258,7 +255,8 @@ terminarCopia:
 
 mostrarError:
     invoke SetDlgItemText, [pWnd], ventana_resultado, mensajeError
-    jmp comando_procesado
+    mov eax, 1
+    jmp finalizar
 borrar:
     stdcall BorrarTodo
     jmp comando_procesado
@@ -266,7 +264,6 @@ retroceder:
     stdcall Retroceder
     jmp comando_procesado
 comando_procesado:
-    stdcall ActualizarResultadoEnVivo
     mov eax, 1
     jmp finalizar
 

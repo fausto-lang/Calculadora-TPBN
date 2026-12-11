@@ -1,5 +1,6 @@
 pantalla            rb 150
 formatoResultado    db '%s%d.%02d', 0
+formatoEntero       db '%s%d', 0
 signoPositivo       db 0
 signoNegativo       db '-', 0
 resultado_texto     rb 150

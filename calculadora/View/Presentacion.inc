@@ -26,8 +26,16 @@ separarResultado:
     mov [parteIntResultado], eax
     mov [parteDoubleResul], edx
 
-    cinvoke wsprintf, pantalla, formatoResultado, esi, [parteIntResultado], [parteDoubleResul]
+    cmp edx, 0
+    je mostrarResultadoEntero
 
+    cinvoke wsprintf, pantalla, formatoResultado, esi, [parteIntResultado], [parteDoubleResul]
+    jmp mostrarResultado
+
+mostrarResultadoEntero:
+    cinvoke wsprintf, pantalla, formatoEntero, esi, [parteIntResultado]
+
+mostrarResultado:
     invoke SetDlgItemText, [pWnd], ventana_resultado, pantalla
 
     pop esi
