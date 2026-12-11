@@ -39,7 +39,7 @@ contarDigitos:
     jmp contarDigitos
 
 verificarLimite:
-    cmp ecx, 19
+    cmp ecx, 7
     jge finAgregarDigito
     mov esi, [posicion]
 
